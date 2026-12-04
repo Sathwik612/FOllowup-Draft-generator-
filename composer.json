@@ -1,0 +1,7 @@
+{
+  "name": "lumos/followup-sender",
+  "description": "Sends the generated follow-up CSV through SiteGround SMTP and saves copies to Sent.",
+  "require": {
+    "phpmailer/phpmailer": "^6.9"
+  }
+}
