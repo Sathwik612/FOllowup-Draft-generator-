@@ -94,6 +94,14 @@ To update the tool later, re-upload the new `index.html` and Pages redeploys aut
 
 ---
 
+## Auto-sending through SiteGround (optional)
+
+The `sender/` folder holds a small PHP app (`send.php`) that runs **on your SiteGround
+account**, reads the generated CSV, and sends each email over SMTP — saving a copy to your
+**Sent** folder. It has a dry-run mode, throttling, and skips HOLD rows. See
+[`sender/SENDING.md`](sender/SENDING.md) for setup. (The browser tool can't send email
+itself — that has to happen server-side.)
+
 ## Notes
 
 - New-state bullets use safe, product-level claims (aligned to the state standards, mirrors
