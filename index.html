@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumos Follow-Up Email Generator — OH & TX</title>
+<style>
+  :root{
+    --bg:#0f1320;--panel:#171c2e;--panel2:#1e2538;--line:#2a3350;
+    --text:#e8ecf7;--muted:#9aa5c4;--accent:#5b8cff;--good:#38d39f;--warn:#f4b740;--hold:#ff6b6b;
+    --chip:#242c44;--radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.5;font-size:14px}
+  .wrap{max-width:1180px;margin:0 auto;padding:24px 20px 64px}
+  h1{font-size:21px;margin:0 0 2px;letter-spacing:-.2px}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 20px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+  .card h2{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin:0 0 12px;font-weight:600}
+  label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px;font-weight:600}
+  input[type=text],textarea,select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);
+    border-radius:9px;padding:9px 11px;font-size:13px;font-family:inherit;outline:none}
+  input:focus,textarea:focus{border-color:var(--accent)}
+  textarea{resize:vertical;min-height:120px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;white-space:pre}
+  .row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media(max-width:760px){.row{grid-template-columns:1fr 1fr}}
+  .field{margin-bottom:12px}
+  .btn{background:linear-gradient(135deg,var(--accent),#7aa2ff);color:#0a0f1e;border:none;border-radius:10px;
+    padding:11px 20px;font-size:14px;font-weight:700;cursor:pointer}
+  .btn:hover{filter:brightness(1.07)}
+  .ghost{background:var(--chip);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer;font-size:13px}
+  .ghost:hover{border-color:var(--accent)}
+  .ghost:disabled,.btn:disabled{opacity:.45;cursor:not-allowed}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .inline{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .inline label{display:flex;align-items:center;gap:7px;margin:0;color:var(--text);font-weight:500;cursor:pointer}
+  .filechip{font-size:12px;color:var(--muted)}
+  details summary{cursor:pointer;color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.7px}
+  details[open] summary{margin-bottom:12px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--panel)}
+  tr.sel td{background:#20294a}
+  .tbl-wrap{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.3px}
+  .pill.READY{background:rgba(56,211,159,.16);color:var(--good)}
+  .pill.CHECK{background:rgba(244,183,64,.16);color:var(--warn)}
+  .pill.HOLD{background:rgba(255,107,107,.16);color:var(--hold)}
+  .notecell{color:var(--muted);max-width:280px}
+  .linkish{color:var(--accent);cursor:pointer;text-decoration:underline}
+  .preview-grid{display:grid;grid-template-columns:320px 1fr;gap:16px}
+  @media(max-width:900px){.preview-grid{grid-template-columns:1fr}}
+  iframe{width:100%;height:760px;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .subj{font-size:13px;color:var(--text);margin:0 0 4px}
+  .subj b{color:#fff}
+  .pre{font-size:12px;color:var(--muted);margin:0 0 12px}
+  .empty{color:var(--muted);text-align:center;padding:50px 20px;border:1px dashed var(--line);border-radius:12px}
+  .count{color:var(--muted);font-size:12px}
+  .mini{font-size:11.5px;color:var(--muted);margin-top:6px}
+  code{background:var(--panel2);padding:1px 5px;border-radius:4px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📨 Lumos Follow-Up Email Generator</h1>
+  <p class="sub">Paste or upload a leads CSV → get a Brevo-ready CSV: one unique, state-correct email per lead, using the latest quote number. Supports OH, TX, IN, MO, CO, KY, MI, MS, CA, CT — each with its own test (OST, STAAR, ILEARN, MAP, CMAS, KSA, M-STEP, MAAP, CAASPP, Smarter Balanced).</p>
+
+  <!-- INPUT -->
+  <div class="card">
+    <h2>1 · Leads in</h2>
+    <div class="field">
+      <label>Paste the leads CSV (with its header row), or upload a file</label>
+      <textarea id="csvin" placeholder="First Name,Salutation,Last Name,Designation,Company,School District ,Lead Type,...,Product,...,Quote #,Quote Value,...,State,..."></textarea>
+    </div>
+    <div class="bar">
+      <input type="file" id="file" accept=".csv,.txt,.tsv,text/csv,text/plain" style="display:none">
+      <button class="ghost" id="pick">Upload CSV file</button>
+      <span class="filechip" id="fname"></span>
+      <span style="flex:1"></span>
+      <span class="count" id="incount"></span>
+    </div>
+    <div class="inline">
+      <label><input type="checkbox" id="optValue"> Show latest quote value in the email</label>
+    </div>
+  </div>
+
+  <!-- CAMPAIGN & SIGNATURE -->
+  <div class="card">
+    <h2>2 · Campaign &amp; signature</h2>
+    <div class="row">
+      <div class="field">
+        <label>Follow-up stage (sets the tone)</label>
+        <select id="stage">
+          <option value="FL1">FL 1 — First touch (warm, low-pressure)</option>
+          <option value="FL2" selected>FL 2 — Helpful recap</option>
+          <option value="FL3">FL 3 — Value &amp; results</option>
+          <option value="FL4">FL 4 — Direct, decision-focused</option>
+          <option value="FL5">FL 5 — Final / last call</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Signature for this upload</label>
+        <select id="sigSel">
+          <option value="amelia">Amelia Collins</option>
+          <option value="kaitlyn" selected>Kaitlyn Kristy</option>
+          <option value="patricia">Patricia Williams</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Signature name</label><input type="text" id="repName"></div>
+      <div class="field"><label>Signature email</label><input type="text" id="repEmail"></div>
+      <div class="field"><label>Phone</label><input type="text" id="repPhone"></div>
+      <div class="field"><label>Calendly link</label><input type="text" id="calendly"></div>
+    </div>
+    <p class="mini" id="stageHint"></p>
+    <p class="mini">Every email in this batch is signed by the chosen rep. The specialist title still matches each lead's state (e.g. “Ohio Specialist”). Edit any field to override.</p>
+  </div>
+
+  <!-- GENERATE -->
+  <div class="card">
+    <div class="bar">
+      <button class="btn" id="go">Generate emails →</button>
+      <button class="ghost" id="dl" disabled>Download CSV</button>
+      <button class="ghost" id="loadSample">Load a tiny sample</button>
+      <span style="flex:1"></span>
+      <span class="count" id="outcount"></span>
+    </div>
+    <p class="mini" id="statusline"></p>
+  </div>
+
+  <!-- RESULTS TABLE -->
+  <div class="card" id="tableCard" style="display:none">
+    <h2>3 · Rows &amp; review flags</h2>
+    <div class="tbl-wrap">
+      <table id="tbl">
+        <thead><tr><th>#</th><th>Status</th><th>First</th><th>School</th><th>ST</th><th>Quote #</th><th>Subject</th><th>Notes</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="mini"><b>READY</b> = good to send · <b>CHECK</b> = verify bullets/quote against the actual quote · <b>HOLD</b> = fix the first name before sending.</p>
+  </div>
+
+  <!-- PREVIEW -->
+  <div class="card" id="previewCard" style="display:none">
+    <h2>4 · Preview</h2>
+    <div class="preview-grid">
+      <div>
+        <div class="field"><label>Choose a lead</label><select id="picker"></select></div>
+        <p class="subj" id="pSubj"></p>
+        <p class="pre" id="pPre"></p>
+        <div class="bar">
+          <button class="ghost" id="copyHtml">Copy HTML</button>
+          <button class="ghost" id="copyText">Copy plain text</button>
+        </div>
+        <p class="mini" id="pNotes"></p>
+      </div>
+      <iframe id="iframe" title="Email preview"></iframe>
+    </div>
+  </div>
+
+  <div class="empty" id="empty">Paste your leads CSV above and hit <b>Generate</b>. Try <span class="linkish" id="sampleLink">a tiny sample</span> first if you like.</div>
+</div>
+
+<script>
+/* ---------------- CSV parse ---------------- */
+function parseCSV(text){
+  const rows=[];let row=[],field='',i=0,inQ=false;
+  text=text.replace(/\r\n/g,'\n').replace(/\r/g,'\n');
+  while(i<text.length){
+    const c=text[i];
+    if(inQ){
+      if(c==='"'){ if(text[i+1]==='"'){field+='"';i+=2;continue;} inQ=false;i++;continue; }
+      field+=c;i++;continue;
+    }
+    if(c==='"'){inQ=true;i++;continue;}
+    if(c===','){row.push(field);field='';i++;continue;}
+    if(c==='\n'){row.push(field);rows.push(row);row=[];field='';i++;continue;}
+    field+=c;i++;
+  }
+  if(field.length||row.length){row.push(field);rows.push(row);}
+  return rows;
+}
+function csvCell(v){
+  v=(v==null)?'':String(v);
+  return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v;
+}
+
+/* ---------------- helpers ---------------- */
+const titleCase=s=>s.toLowerCase().replace(/\b([a-z])/g,(_,c)=>c.toUpperCase());
+const squash=s=>(s||'').replace(/\s+/g,' ').trim();
+const enc=encodeURIComponent;
+function pick(pool,n,stride){return pool[((Math.abs(n)*stride)%pool.length+pool.length)%pool.length];}
+
+/* ---------------- state config ---------------- */
+// factory for the added states — generic, product-feature bullets (safe across states)
+function mkState(o){
+  const g='Grades 3–8', subj=o.subjects;
+  return {
+    name:o.name, short:o.short, program:o.program, matchName:o.matchName||(o.name+' '+o.short),
+    badge:o.badge, standards:o.standards, subjects:subj, specialist:o.name+' Specialist',
+    bullets:[
+      `Workbooks and online practice together|built for ${g} ${subj}`,
+      `Realistic ${o.short} practice|full-length practice tests that mirror the ${o.short} format`,
+      `AI-powered personalized practice|targeting each student's skill gaps`,
+      `Teacher dashboards with real-time progress data|showing where each student needs help`,
+      `Aligned to ${o.standards}|${g} ${subj}, mapped standard by standard`,
+      `${o.short}-style item types|so students meet the ${o.short}'s question formats before test day`,
+      `Easy to start|rostering through Clever, ClassLink or a spreadsheet, with training included`,
+      `Individual accounts for everyone|students, teachers, administrators and parents, with a dedicated CSM`,
+      `1,000+ standards-aligned items per grade|practice mapped to ${o.standards}`,
+      `Admin reports by grade and teacher activity|so you can see where to focus and what's being used`
+    ],
+    eocBullet:`High-school resources aligned to ${o.name} standards|${o.eoc}`
+  };
+}
+const ST={
+  OH:{name:'Ohio',short:'OST',program:'State Tests',matchName:'Ohio State Tests',badge:'OHIO STATE TESTS (OST)',standards:"Ohio's Learning Standards",
+      subjects:'Math and ELA',rla:'ELA',specialist:'Ohio Specialist',
+      eoc:'ELA, Algebra I, Geometry, Biology, American History and American Government',
+      bullets:[
+        "Workbooks and online practice together|built for Grades 3–8 Math and ELA",
+        "Realistic OST practice|two full-length tests per grade that mirror the OST format",
+        "AI-powered personalized practice|targeting each student's skill gaps",
+        "Teacher dashboards with real-time progress data|showing where each student needs help",
+        "Matched to the OST blueprint|two-part structure, item types, calculator policy and points by grade band",
+        "15+ technology-enhanced item types|so students meet the OST's question formats before test day",
+        "Ohio-aligned practice for Grades 3–8|Math and ELA, built on Ohio's Learning Standards",
+        "Easy to start|rostering through Clever, ClassLink or a spreadsheet, with 3 training sessions included",
+        "Individual accounts for everyone|students, teachers, administrators and parents, with a dedicated CSM",
+        "1,000+ standards-aligned items per grade|practice mapped to Ohio's Learning Standards"
+      ],
+      eocBullet:"End-of-Course resources aligned to Ohio standards|ELA, Algebra I, Geometry, Biology, American History and American Government"
+  },
+  TX:{name:'Texas',short:'STAAR',program:'STAAR',matchName:'STAAR',badge:'TEXAS STAAR',standards:'the TEKS',
+      subjects:'Math and Reading',rla:'RLA',specialist:'Texas Specialist',
+      eoc:'English I, English II, Algebra I, Biology and U.S. History',
+      bullets:[
+        "Workbooks and online practice together|built for Grades 3–8 Math and Reading (RLA)",
+        "Realistic STAAR practice|full-length practice tests that mirror the redesigned STAAR",
+        "AI-powered personalized practice|targeting each student's skill gaps",
+        "Teacher dashboards with real-time progress data|showing where each student needs help",
+        "Built on the TEKS|aligned to the Texas Essential Knowledge and Skills",
+        "New STAAR item types|so students meet the redesigned STAAR's question formats before test day",
+        "Texas-aligned practice for Grades 3–8|Math and RLA, built on the TEKS",
+        "Easy to start|rostering through Clever, ClassLink or a spreadsheet, with 3 training sessions included",
+        "Individual accounts for everyone|students, teachers, administrators and parents, with a dedicated CSM",
+        "1,000+ TEKS-aligned items per grade|practice mapped to the Texas Essential Knowledge and Skills"
+      ],
+      eocBullet:"End-of-Course (EOC) resources aligned to Texas standards|English I, English II, Algebra I, Biology and U.S. History"
+  },
+  IN:mkState({name:'Indiana',short:'ILEARN',program:'ILEARN',badge:'INDIANA ILEARN',standards:'the Indiana Academic Standards',subjects:'Math and ELA',eoc:'Biology and the high-school Math and English graduation assessments'}),
+  MO:mkState({name:'Missouri',short:'MAP',program:'MAP',badge:'MISSOURI MAP / EOC',standards:'the Missouri Learning Standards',subjects:'Math and ELA',eoc:'Algebra I, English II, Biology, Government and American History (Missouri EOC)'}),
+  CO:mkState({name:'Colorado',short:'CMAS',program:'CMAS',badge:'COLORADO CMAS',standards:'the Colorado Academic Standards',subjects:'Math and ELA',eoc:'PSAT/SAT preparation and CMAS Science'}),
+  KY:mkState({name:'Kentucky',short:'KSA',program:'KSA',matchName:'Kentucky Summative Assessment',badge:'KENTUCKY KSA',standards:'the Kentucky Academic Standards',subjects:'Reading and Math',eoc:'ACT preparation and Kentucky high-school content'}),
+  MI:mkState({name:'Michigan',short:'M-STEP',program:'M-STEP',badge:'MICHIGAN M-STEP',standards:'the Michigan Academic Standards',subjects:'ELA and Math',eoc:'PSAT 8/9, PSAT 10 and SAT School Day preparation'}),
+  MS:mkState({name:'Mississippi',short:'MAAP',program:'MAAP',badge:'MISSISSIPPI MAAP',standards:"Mississippi's College- and Career-Readiness Standards",subjects:'ELA and Math',eoc:'Algebra I, English II, Biology and U.S. History (MAAP EOC)'}),
+  CA:mkState({name:'California',short:'CAASPP',program:'CAASPP',matchName:'CAASPP (Smarter Balanced)',badge:'CALIFORNIA CAASPP',standards:'the California Content Standards',subjects:'ELA and Math',eoc:'the grade 11 Smarter Balanced assessments and CAST Science'}),
+  CT:mkState({name:'Connecticut',short:'Smarter Balanced',program:'Smarter Balanced',matchName:'Connecticut Smarter Balanced',badge:'CONNECTICUT SMARTER BALANCED',standards:'the Connecticut Core Standards',subjects:'ELA and Math',eoc:'SAT School Day preparation and the NGSS Science assessment'})
+};
+
+/* ---------------- colour schemes (one per row, rotating) ---------------- */
+const SCHEMES=[
+  {page:'#EEF2F8',head:'#1A56A4',deep:'#1A3A6B',accent:'#F47C20',chip:'#FFD9B8',statBg:'#FFF4E8',statBd:'#F8DDBF',hi:'#FFD9B0',footBg:'#F2F6FB',footBd:'#DCE6F3',cta:'#E9EEF7'},
+  {page:'#EAF5F4',head:'#0F6E72',deep:'#0B4A4D',accent:'#FF6B5B',chip:'#FFD6CF',statBg:'#E9F6F5',statBd:'#CBE7E6',hi:'#FFD3CC',footBg:'#EDF6F5',footBd:'#CFE6E5',cta:'#E6F0EF'},
+  {page:'#F0ECF8',head:'#4B3A8F',deep:'#322659',accent:'#F2B705',chip:'#E8DBFF',statBg:'#FBF4DC',statBd:'#EBD9A6',hi:'#FCE9A6',footBg:'#F2EEFB',footBd:'#DDD2F2',cta:'#EBE6F6'},
+  {page:'#E9F3EE',head:'#1F6B4A',deep:'#154733',accent:'#F0A500',chip:'#D7EFE2',statBg:'#FBF3DA',statBd:'#EAD9A3',hi:'#FBE7A1',footBg:'#EDF5F0',footBd:'#CFE6D9',cta:'#E6F1EB'},
+  {page:'#F4ECEE',head:'#8A2B3A',deep:'#5E1C27',accent:'#27B5A8',chip:'#F3D4D9',statBg:'#E6F6F4',statBd:'#C2E8E3',hi:'#C7EFEA',footBg:'#F6EEF0',footBd:'#E6D2D7',cta:'#F4E7E9'},
+  {page:'#EEF1F5',head:'#334155',deep:'#1E293B',accent:'#FB7A3C',chip:'#D7DEE8',statBg:'#FDF0E7',statBd:'#F3D6C2',hi:'#FBD9C3',footBg:'#EFF2F6',footBd:'#D7DEE8',cta:'#E7ECF2'},
+  {page:'#EDEEF6',head:'#37477E',deep:'#262F57',accent:'#6FA51F',chip:'#DADFF4',statBg:'#F1F7E4',statBd:'#D7E7B4',hi:'#E1F0C2',footBg:'#EFF1F8',footBd:'#D6DBF0',cta:'#E7EAF5'},
+  {page:'#F4ECF1',head:'#7A1F3D',deep:'#54152A',accent:'#2E9BD6',chip:'#F2D2DF',statBg:'#E6F2FA',statBd:'#C1DFF0',hi:'#CBE7F6',footBg:'#F6EEF2',footBd:'#E6D1DB',cta:'#F3E7ED'}
+];
+
+/* ---------------- copy variants ---------------- */
+function titles(s,school){return [
+  `${s.name} ${s.short} prep for ${school}`,
+  `${school}: your ${s.name} ${s.short} plan`,
+  `Your quote, in one clear snapshot`,
+  `A quick look at your ${s.name} ${s.short} quote`,
+  `Make test day feel familiar`,
+  `${s.name} ${s.program} prep, made simple`,
+  `Practice that matches the ${s.matchName}`,
+  `Your ${s.name} ${s.short} quote, ready when you are`
+];}
+const FOOT_TEACHER=[
+  "Does someone else sign off? Forward this email and I'll walk them through it.",
+  "If a principal or budget owner makes the final decision, pass this along. I'm happy to talk them through it.",
+  "If your principal or budget owner makes the final call, feel free to pass this along. I can walk them through it."
+];
+const FOOT_DISTRICT=[
+  "If a curriculum team or budget committee makes the final call, feel free to pass this along. I can walk them through it.",
+  "If the decision sits with your curriculum or finance team, pass this along. I'm happy to talk them through it.",
+  "Does a committee or another administrator sign off? Forward this email and I'll walk them through it."
+];
+/* ---------------- follow-up stages (tone) ---------------- */
+const STAGES={
+  /* FL1 — first touch: warm, low pressure */
+  FL1:{
+    label:'FL 1 · First touch — warm and low-pressure.',
+    subjects:(s,first,school)=>[
+      `${first}, your ${s.name} ${s.short} quote is ready whenever you are`,
+      `A quick hello about your ${s.short} quote, ${first}`,
+      `${school}: your ${s.short} quote is in`,
+      `Got a minute for your ${s.short} quote, ${first}?`,
+      `${first}, here's your ${s.name} ${s.short} quote`
+    ],
+    preheaders:(s)=>["Here's your quote and an easy way to move forward.","No rush — just making sure it reached you.",`A first look at your ${s.name} ${s.short} quote.`],
+    openers:(s,f)=>[
+      `Just making sure your ${s.name} ${s.short} quote for ${f} reached you. Here's what's inside:`,
+      `Wanted to put your ${s.name} ${s.short} quote for ${f} in front of you, with the highlights:`,
+      `Your ${s.name} ${s.short} quote for ${f} is ready — here's the quick version:`,
+      `Nice to connect on ${s.name} ${s.short} prep for ${f}. A quick look at what's included:`
+    ],
+    ctaTitles:["Whenever you're ready","Here when you need me","Take a look"],
+    ctaBodies:(q)=>[
+      `Quote <b>${q}</b> is open — no rush. Have a look and reply whenever suits you.`,
+      `Your quote (<b>${q}</b>) is ready. Questions or changes? Just say the word.`,
+      `Quote <b>${q}</b> is all set on my end. Review it at your pace.`
+    ],
+    primary:["TAKE A LOOK","REVIEW MY QUOTE","SEE WHAT'S INCLUDED"],
+    secondary:["BOOK A QUICK CALL","GRAB A TIME TO CHAT"],
+    foot2:["No rush at all — reply whenever works for you.","Happy to answer anything, whenever you're ready.","Just reply when you get a moment and I'll take it from there."]
+  },
+  /* FL2 — helpful recap (matches the original sample tone) */
+  FL2:{
+    label:'FL 2 · Helpful recap — puts the highlights in one place.',
+    subjects:(s,first,school)=>[
+      `Your ${s.name} ${s.short} quote for ${school}`,
+      `${first}, quick follow-up on your ${s.name} ${s.short} quote`,
+      `${first}, your ${s.name} ${s.short} quote is ready to review`,
+      `Still thinking about ${s.short} prep, ${school}?`,
+      `${first}, your quote for ${school} is open`,
+      `${school}: a quick look at your ${s.short} quote`,
+      `${s.name} ${s.short} prep for ${school}, at a glance`,
+      `${first}, any questions on your ${s.short} quote?`
+    ],
+    preheaders:(s)=>["The 92% result, what's in your quote, and a one-click way to move forward.",`A one-minute snapshot of your ${s.name} ${s.short} quote.`,"Review it, change it, or confirm it as is."],
+    openers:(s,f)=>[
+      `Your ${s.name} ${s.short} quote for ${f} is still open on my end, so I wanted to put the highlights in one place:`,
+      `Quick check-in on the ${s.name} ${s.short} quote for ${f}. Here's what the program covers:`,
+      `I'm following up on the ${s.name} ${s.short} quote for ${f} to make sure it fits what you had in mind. In short:`,
+      `Before your ${s.name} ${s.short} quote for ${f} sits too long, here's a quick snapshot of what's included:`,
+      `Here's a short recap of the ${s.name} ${s.short} quote for ${f}, so you can review it without digging through old emails:`,
+      `Does the ${s.name} ${s.short} quote for ${f} answer your questions? Here's what it covers:`,
+      `I'm checking in on the ${s.name} ${s.short} quote for ${f}. A quick look at what's inside:`,
+      `I wanted to see where you landed on the ${s.name} ${s.short} quote for ${f}. Here's the short version:`
+    ],
+    ctaTitles:["Review before you decide","Your quote is open","Make it fit, then confirm","Take a look, then decide","Ready when you are"],
+    ctaBodies:(q)=>[
+      `Quote <b>${q}</b> is open on our end. Change quantities or scope anytime, or confirm it as is.`,
+      `Quote <b>${q}</b> is waiting on your decision. Need changes to quantities or scope? Tell me. Happy with it? Confirm as is.`,
+      `Your quote (<b>${q}</b>) can change with your needs: adjust quantities or scope anytime, or approve it exactly as written.`,
+      `Quote <b>${q}</b> is still open. Update quantities or scope whenever you like, or confirm it as is.`
+    ],
+    primary:["YES, MOVE FORWARD","YES, LET'S GET STARTED","CONFIRM THIS QUOTE"],
+    secondary:["TALK IT THROUGH","SCHEDULE A 30-MIN CALL","BOOK A QUICK CALL"],
+    foot2:["Prefer a conversation? Reply with a good time, or use the button above, and I'll walk you through it.","Easier to talk it through? Reply with a time that works and I'll call.","Have questions? Reply with a time that suits you and I'll give you a call.","Questions, or want to talk it through? Reply with a good time and I'll call you."]
+  },
+  /* FL3 — value & results, mild urgency */
+  FL3:{
+    label:'FL 3 · Value & results — leads with the outcome and the test-season clock.',
+    subjects:(s,first,school)=>[
+      `${first}, a 10–15% score lift is on the table for ${school}`,
+      `Why schools like ${school} choose Lumos for ${s.short}`,
+      `Make the most of ${s.short} prep time, ${first}`,
+      `${school}: turn your ${s.short} quote into results`,
+      `${first}, the earlier ${s.short} prep starts, the better`
+    ],
+    preheaders:(s)=>["The 92% result and what it could mean for your students.",`Proven ${s.short} prep — and your quote's still open.`,"Start early, give students a full runway."],
+    openers:(s,f)=>[
+      `With ${s.short} season coming up, I wanted to show what the quote for ${f} can do for your students:`,
+      `Schools that use Lumos with fidelity see real gains — here's how that applies to ${f}:`,
+      `The quote for ${f} isn't just materials; it's a plan to lift scores. Here's what's inside:`,
+      `Every week of practice counts before the ${s.short}. Here's what the quote for ${f} puts in front of students:`
+    ],
+    ctaTitles:["Make the time count","Built for results","Start before test season"],
+    ctaBodies:(q)=>[
+      `Quote <b>${q}</b> is open. The earlier you start, the more practice time your students get before test day.`,
+      `Your quote (<b>${q}</b>) is ready to go — lock it in and give students a full runway to test day.`,
+      `Quote <b>${q}</b> is waiting. Approve it now and your teachers can be assigning practice this week.`
+    ],
+    primary:["GET STARTED","PUT THIS TO WORK","LOCK IN MY QUOTE"],
+    secondary:["SEE A QUICK WALKTHROUGH","BOOK A 30-MIN CALL"],
+    foot2:["Want to see it in action? Reply and I'll set up a quick look.","Happy to show you the data behind the 92% — just ask.","I can share examples from similar schools — just reply."]
+  },
+  /* FL4 — direct, decision-focused */
+  FL4:{
+    label:'FL 4 · Direct — asks for a decision, offers to adjust.',
+    subjects:(s,first,school)=>[
+      `${first}, where did you land on your ${s.short} quote?`,
+      `Quick yes or no on ${school}'s ${s.short} quote?`,
+      `Should I hold ${school}'s quote open, ${first}?`,
+      `${first}, two minutes to decide on your ${s.short} quote?`,
+      `A direction on ${school}'s ${s.short} quote, ${first}?`
+    ],
+    preheaders:(s)=>['A quick yes, no, or "send changes" is all I need.',"Happy to adjust it — just point me in the right direction.","Tell me where you've landed and I'll take it from there."],
+    openers:(s,f)=>[
+      `I don't want your ${s.name} ${s.short} quote for ${f} to stall over something small. Here's exactly what it includes:`,
+      `Checking in directly on the quote for ${f} — tell me where you've landed and I'll take it from there. A recap:`,
+      `Let's get the quote for ${f} moving. Here's what you'd be approving:`,
+      `Rather than guess, I'll just ask: is the quote for ${f} a yes, a no, or a "needs changes"? Here's what's in it:`
+    ],
+    ctaTitles:["Where did you land?","Yes, no, or changes?","Let's decide"],
+    ctaBodies:(q)=>[
+      `Quote <b>${q}</b> is ready to approve. Want changes? Tell me. Happy with it? One reply and we're moving.`,
+      `Just need a direction on <b>${q}</b> — confirm as is, or tell me what to adjust.`,
+      `Say the word on <b>${q}</b> and I'll get it processed today.`
+    ],
+    primary:["YES, LET'S MOVE","CONFIRM THIS QUOTE","APPROVE AS IS"],
+    secondary:["TELL ME WHAT TO CHANGE","GRAB 15 MINUTES"],
+    foot2:["Even a quick 'not now' helps me know how to follow up.","Reply with a yes, a no, or what to change — whatever's easiest.","One line back is all I need to move this along."]
+  },
+  /* FL5 — final / last call, gentle scarcity */
+  FL5:{
+    label:'FL 5 · Final — last call, gentle "I\'ll close this out".',
+    subjects:(s,first,school)=>[
+      `Last call on ${school}'s ${s.short} quote, ${first}`,
+      `${first}, closing out your ${s.short} quote soon`,
+      `Before I close this: your ${s.short} quote for ${school}`,
+      `One final note on your ${s.short} quote, ${first}`,
+      `Should I keep ${school}'s quote open, ${first}?`
+    ],
+    preheaders:(s)=>["I'll close this out unless you'd like to keep it open.","Last chance to lock in this quote before I archive it.","No pressure — just my final check-in."],
+    openers:(s,f)=>[
+      `This is my last note on the ${s.name} ${s.short} quote for ${f} — I don't want to crowd your inbox. If it's still useful:`,
+      `I'll close the quote for ${f} on my end soon, but I'd rather keep it open if there's still interest. A final recap:`,
+      `Before I archive the ${s.short} quote for ${f}, one last look at what you'd be getting:`,
+      `Winding this down so I'm not cluttering your inbox — but the quote for ${f} is still here if you want it:`
+    ],
+    ctaTitles:["Keep it open?","Last chance to lock in","Before I close this"],
+    ctaBodies:(q)=>[
+      `Quote <b>${q}</b> is still open for now. Reply and I'll hold it; otherwise I'll close it out and free up your inbox.`,
+      `If you'd like to keep <b>${q}</b> on the table, just say so — otherwise no worries, and I'll step back.`,
+      `Quote <b>${q}</b> won't stay open forever. A quick reply keeps it live.`
+    ],
+    primary:["KEEP MY QUOTE OPEN","YES, LET'S DO IT","LOCK IT IN"],
+    secondary:["LET'S TALK BEFORE I CLOSE","BOOK A FINAL CALL"],
+    foot2:["No reply is a fine answer too — I'll assume the timing isn't right.","If now's not the moment, just let me know and I'll check back next season.","Totally fine to say the timing's off — I'll step back either way."]
+  }
+};
+
+/* ---------------- email builder ---------------- */
+function esc(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function checkRow(w,h,c){return `<td valign="top" width="34" style="padding:0 0 12px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="24" height="24" align="center" bgcolor="${c.accent}" style="width:24px;height:24px;background:${c.accent};border-radius:12px;color:#FFFFFF;font-size:14px;line-height:24px;font-weight:700;text-align:center;">&#10003;</td></tr></table></td><td valign="top" style="padding:0 0 12px;font-size:15px;line-height:23px;color:#243447;"><strong style="color:${c.deep};">${h}</strong> &mdash; ${w}</td>`;}
+
+function buildEmail(r){
+  const s=ST[r.state]||ST.OH, c=r.scheme, n=r.n, st=STAGES[r.stage]||STAGES.FL2;
+  const forWhom = r.inDistrict ? `<b>${esc(r.school)}</b> in ${esc(r.district)}` : `<b>${esc(r.school)}</b>`;
+  const forPlain = r.inDistrict ? `${r.school} in ${r.district}` : r.school;
+  const title=pick(titles(s,esc(r.school)),n,3);
+  const opener=pick(st.openers(s,forWhom),n,5);
+  const openerPlain=pick(st.openers(s,forPlain),n,5);
+  const ctaT=pick(st.ctaTitles,n,2);
+  let ctaB=pick(st.ctaBodies(r.quote),n,4);
+  if(r.showValue && r.value) ctaB=ctaB+` The latest quote value is <b>${esc(r.value)}</b>.`;
+  const prim=pick(st.primary,n,2), sec=pick(st.secondary,n,3);
+  const footPool = r.isDistrict?FOOT_DISTRICT:FOOT_TEACHER;
+  const foot1=pick(footPool,n,1), foot2=pick(st.foot2,n,5);
+  const bl=r.bullets;
+  const ctaBplain=ctaB.replace(/<[^>]+>/g,'');
+  const mailto=`mailto:${r.repEmail}?subject=${enc('YES - '+s.name+' '+s.short+' - Quote '+r.quote)}&body=${enc('Hi '+r.repFirst+',\n\nYES - we\'d like to move forward with the '+s.name+' '+s.short+' resources.\n\nQuote: '+r.quote+'\nSchool: '+r.school+'\n\nThank you.')}`;
+
+  const html=`<style>@media only screen and (max-width:620px){.pad{padding-left:20px!important;padding-right:20px!important}.ttl{font-size:25px!important;line-height:31px!important}.btn{display:block!important}}</style><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${c.page};padding:22px 10px;"><tr><td align="center"><table role="presentation" width="620" cellpadding="0" cellspacing="0" border="0" style="width:620px;max-width:100%;background:#FFFFFF;border-radius:14px;overflow:hidden;font-family:'DM Sans',Arial,Helvetica,sans-serif;color:#243447;"><tr><td class="pad" bgcolor="${c.head}" align="center" style="background:${c.head};padding:30px 32px 26px;text-align:center;"><div style="font-size:12px;letter-spacing:2px;color:${c.chip};font-weight:700;">LUMOS LEARNING &nbsp;&bull;&nbsp; ${s.badge}</div><div class="ttl" style="font-family:'DM Serif Display',Georgia,'Times New Roman',serif;font-size:30px;line-height:37px;color:#FFFFFF;margin-top:12px;">${title}</div></td></tr><tr><td height="5" bgcolor="${c.accent}" style="height:5px;background:${c.accent};font-size:0;line-height:0;">&nbsp;</td></tr><tr><td class="pad" bgcolor="${c.statBg}" align="center" style="background:${c.statBg};padding:18px 32px;text-align:center;border-bottom:1px solid ${c.statBd};"><div style="font-size:15px;line-height:24px;color:${c.deep};">Among schools that used Lumos with fidelity, <strong style="background:${c.hi};padding:1px 4px;border-radius:3px;">92% reported a 10–15% improvement</strong> in their state assessment scores.</div></td></tr><tr><td class="pad" style="padding:28px 34px 8px;"><p style="margin:0 0 14px;font-size:16px;line-height:25px;">Hi ${esc(r.first)},</p><p style="margin:0 0 16px;font-size:16px;line-height:25px;">${opener}</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>${checkRow(bl[0].w,bl[0].h,c)}</tr><tr>${checkRow(bl[1].w,bl[1].h,c)}</tr><tr>${checkRow(bl[2].w,bl[2].h,c)}</tr></table></td></tr><tr><td class="pad" style="padding:10px 34px 6px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${c.deep}" style="background:${c.deep};border-radius:12px;padding:20px 22px;border-left:6px solid ${c.accent};"><div style="font-family:'DM Serif Display',Georgia,'Times New Roman',serif;font-size:21px;line-height:27px;color:#FFFFFF;margin:0 0 8px;">${ctaT}</div><div style="font-size:15px;line-height:23px;color:${c.cta};">${ctaB}</div></td></tr></table></td></tr><tr><td class="pad" align="center" style="padding:24px 34px 6px;text-align:center;"><a class="btn" href="${mailto}" style="display:inline-block;background:${c.accent};color:${c.deep};text-decoration:none;padding:15px 30px;border-radius:8px;font-size:15px;font-weight:700;letter-spacing:.5px;">${prim}</a></td></tr><tr><td class="pad" align="center" style="padding:12px 34px 20px;text-align:center;"><a class="btn" href="${esc(r.calendly)}" style="display:inline-block;background:#FFFFFF;color:${c.head};text-decoration:none;padding:12px 26px;border-radius:8px;border:2px solid ${c.head};font-size:14px;font-weight:700;letter-spacing:.5px;">${sec}</a></td></tr><tr><td class="pad" align="center" style="padding:0 40px 28px;text-align:center;font-size:14px;line-height:22px;color:#51627A;"><p style="margin:0 0 6px;">${foot1}</p><p style="margin:0;">${foot2}</p></td></tr><tr><td class="pad" bgcolor="${c.footBg}" style="background:${c.footBg};border-top:1px solid ${c.footBd};padding:22px 34px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="5" bgcolor="${c.accent}" style="width:5px;background:${c.accent};font-size:0;">&nbsp;</td><td style="padding-left:14px;font-size:14px;line-height:22px;">Best,<br><strong style="color:${c.deep};font-size:16px;">${esc(r.repName)}</strong><br>${s.specialist} | Lumos Learning<br><a href="mailto:${r.repEmail}" style="color:${c.head};text-decoration:none;">${esc(r.repEmail)}</a><br><a href="tel:${r.repPhone.replace(/[^0-9]/g,'')}" style="color:#51627A;text-decoration:none;">${esc(r.repPhone)}</a></td></tr></table></td></tr></table></td></tr></table>`;
+
+  const text=`Hi ${r.first},\n\n${openerPlain}\n\n- ${bl[0].h} — ${bl[0].w}\n- ${bl[1].h} — ${bl[1].w}\n- ${bl[2].h} — ${bl[2].w}\n\nAmong schools that used Lumos with fidelity, 92% reported a 10–15% improvement in their state assessment scores.\n\n${ctaT}\n${ctaBplain}\n\n${prim}: reply YES to this email, quote ${r.quote}\n${sec}: ${r.calendly}\n\n${foot1}\n${foot2}\n\nBest,\n${r.repName}\n${s.specialist} | Lumos Learning\n${r.repEmail}\n${r.repPhone}`;
+
+  return {html,text};
+}
+
+/* ---------------- bullet selection ---------------- */
+function chooseBullets(s,n,{printOnly,highSchool}){
+  const split=x=>{const[h,w]=x.split('|');return{h,w};};
+  if(highSchool){
+    const eoc=split(s.eocBullet);
+    const extra=["Easy to start|rostering through Clever, ClassLink or a spreadsheet, with 3 training sessions included",
+                 "Individual accounts for everyone|students, teachers, administrators and parents, with a dedicated CSM",
+                 "Teacher dashboards with real-time progress data|showing where each student needs help"].map(split);
+    return [eoc, extra[(n)%extra.length], extra[(n+1)%extra.length]];
+  }
+  let pool=s.bullets.slice();
+  if(printOnly){ // avoid heavy "online/AI/dashboard" claims for print-only (tB) quotes
+    pool=pool.filter(b=>!/AI-powered|dashboards|online practice together/.test(b));
+    if(pool.length<3) pool=s.bullets.slice();
+  }
+  const out=[]; let i=(Math.abs(n)*2)%pool.length;
+  while(out.length<3){ const b=pool[i%pool.length]; if(!out.includes(b))out.push(b); i+=3; if(i>pool.length*4)break; }
+  while(out.length<3) out.push(pool[out.length%pool.length]);
+  return out.map(split);
+}
+
+/* ---------------- main generate ---------------- */
+let RESULTS=[];
+function generate(){
+  const btn=document.getElementById('go'), st=document.getElementById('statusline');
+  const orig=btn.textContent;
+  btn.textContent='⏳ Working…'; btn.disabled=true;
+  st.style.color=''; st.textContent='Reading your CSV and building emails…';
+  setTimeout(()=>{
+    try{ _generate(); }
+    catch(e){
+      st.style.color='#ff6b6b';
+      st.textContent='⚠️ Something went wrong: '+((e&&e.message)?e.message:e)+'  —  check the CSV has a header row with columns like Company, Primary Email, Quote # and State.';
+      console.error(e);
+    }
+    finally{ btn.textContent=orig; btn.disabled=false; }
+  },30);
+}
+function _generate(){
+  const raw=document.getElementById('csvin').value.trim();
+  const statusEl=document.getElementById('statusline');
+  statusEl.style.color='#f4b740';
+  if(!raw){statusEl.textContent='Paste a leads CSV first (or upload a file).';return;}
+  const rows=parseCSV(raw);
+  if(rows.length<2){statusEl.textContent='Could not find a header row plus data.';return;}
+  const H={}; rows[0].forEach((h,idx)=>{H[squash(h).toLowerCase()]=idx;});
+  const col=(names)=>{for(const nm of names){const k=squash(nm).toLowerCase();if(k in H)return H[k];}return -1;};
+  const ci={
+    first:col(['First Name','FirstName']),
+    last:col(['Last Name']),
+    school:col(['Company','Landed School','School']),
+    district:col(['School District','District']),
+    leadType:col(['Lead Type']),
+    product:col(['Product']),
+    quote:col(['Quote #','Quote']),
+    value:col(['Quote Value','Quote Values']),
+    state:col(['State','Choose Your State']),
+    email:col(['Primary Email','Email'])
+  };
+  if(ci.school<0&&ci.email<0){statusEl.textContent='Header row not recognised — make sure it includes columns like Company / Primary Email / Quote # / State.';return;}
+
+  // district counts
+  const dcount={};
+  for(let i=1;i<rows.length;i++){
+    const d=squash((rows[i][ci.district]||'').replace(/,+$/,'')).toLowerCase();
+    if(d) dcount[d]=(dcount[d]||0)+1;
+  }
+
+  const showValue=document.getElementById('optValue').checked;
+  const val=(id,def)=>document.getElementById(id).value.trim()||def;
+  const stageKey=document.getElementById('stage').value;
+  const stg=STAGES[stageKey]||STAGES.FL2;
+  const SIG={name:val('repName','Lumos Learning'),email:val('repEmail','sales@lumoslearning.com'),phone:val('repPhone','888-309-8227'),calendly:val('calendly','#')};
+  const sigFirst=SIG.name.split(/\s+/)[0];
+
+  RESULTS=[]; let serial=0;
+  for(let i=1;i<rows.length;i++){
+    const row=rows[i];
+    const schoolRaw=squash(row[ci.school]||'');
+    const email=squash(row[ci.email]||'');
+    if(!schoolRaw && !email) continue; // skip blank/parse artifacts
+    serial++;
+
+    const notes=[]; let status='READY';
+    // name
+    let first=squash(row[ci.first]||''); const firstOrig=first;
+    if(!first || first==='.' || first==='-' || first.replace(/[^a-z]/gi,'').length<=1){
+      first='[NAME NEEDED]'; status='HOLD';
+      notes.push('Fix first name: name missing or looks like an initial — check '+(email||'the email'));
+    } else if(first===first.toUpperCase() && /[A-Z]/.test(first)){
+      first=titleCase(first);
+      notes.push('First name was ALL CAPS in sheet; changed to "'+first+'"');
+    }
+    // school cleanup
+    let school=schoolRaw.replace(/,+$/,'').replace(/\s+/g,' ').trim();
+    if(school!==schoolRaw.replace(/,+$/,'')) notes.push('School name spacing cleaned');
+    let district=squash((row[ci.district]||'').replace(/,+$/,''));
+    const inDistrict = !!district && district.toLowerCase()!==school.toLowerCase();
+
+    // state
+    let stateRaw=squash(row[ci.state]||'').toUpperCase();
+    if(!(stateRaw in ST)){
+      if(ci.state<0||!stateRaw){notes.push('No state in sheet; defaulted to OH — confirm');}
+      else {notes.push('State "'+stateRaw+'" is not supported; used OH wording — confirm');}
+      stateRaw='OH';
+      if(status==='READY')status='CHECK';
+    }
+    const s=ST[stateRaw];
+
+    // product
+    let product=squash((row[ci.product]||'').replace(/\s*\|##\|\s*/g,' + '));
+    const printOnly = /\btB\b/.test(product) && !/360|starter/i.test(product);
+    if(!product){product='';notes.push('Product is blank in the sheet; confirm quote contents');if(status==='READY')status='CHECK';}
+    if(/starter/i.test(product)){notes.push("Product includes Starter, which isn't described in the assets; confirm bullets match the quote");if(status==='READY')status='CHECK';}
+    if(printOnly){notes.push('Product is print only (tB), but some online features exist; check the bullets match the quote');if(status==='READY')status='CHECK';}
+
+    // high school?
+    const highSchool=/high school/i.test(school);
+    if(highSchool){notes.push('High school: email claims End-of-Course coverage; confirm what the quote includes');if(status==='READY')status='CHECK';}
+
+    // quote (latest = last)
+    const qparts=(row[ci.quote]||'').split(',').map(x=>x.trim()).filter(Boolean);
+    const quote=qparts.length?qparts[qparts.length-1].replace(/\s+/g,''):'';
+    // value (latest $)
+    let value='';
+    if(ci.value>=0){const vm=(row[ci.value]||'').match(/\$[\d,]+(?:\.\d+)?/g);if(vm)value=vm[vm.length-1];}
+
+    // district coordinate note
+    const dk=district.toLowerCase();
+    if(dk && dcount[dk]>1) notes.push(dcount[dk]+' leads share this district: coordinate calls');
+
+    const leadType=squash(row[ci.leadType]||'');
+    const isDistrict=/district/i.test(leadType);
+
+    const n=serial;
+    const bullets=chooseBullets(s,n,{printOnly,highSchool});
+    const subject=pick(stg.subjects(s,first,school),n,2);
+    const preheader=pick(stg.preheaders(s),n,6);
+
+    const rec={n,serial,status,notes:notes.join(' | '),first,school,district,email,product,quote,value,showValue,stage:stageKey,
+      state:stateRaw,inDistrict,isDistrict,scheme:SCHEMES[(serial-1)%SCHEMES.length],bullets,
+      repName:SIG.name,repEmail:SIG.email,repPhone:SIG.phone,repFirst:sigFirst,calendly:SIG.calendly,
+      subject,preheader};
+    const built=buildEmail(rec);
+    rec.html=built.html; rec.text=built.text;
+    RESULTS.push(rec);
+  }
+
+  if(!RESULTS.length){statusEl.textContent='No usable lead rows found.';return;}
+  statusEl.textContent='';
+  renderTable(); renderPicker();
+  document.getElementById('empty').style.display='none';
+  document.getElementById('tableCard').style.display='';
+  document.getElementById('previewCard').style.display='';
+  document.getElementById('dl').disabled=false;
+  const nHold=RESULTS.filter(r=>r.status==='HOLD').length, nChk=RESULTS.filter(r=>r.status==='CHECK').length;
+  document.getElementById('outcount').textContent=`${RESULTS.length} emails · ${RESULTS.length-nHold-nChk} ready · ${nChk} check · ${nHold} hold`;
+}
+
+/* ---------------- render ---------------- */
+function renderTable(){
+  const tb=document.querySelector('#tbl tbody'); tb.innerHTML='';
+  RESULTS.forEach((r,idx)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${r.serial}</td><td><span class="pill ${r.status}">${r.status}</span></td><td>${esc(r.first)}</td><td>${esc(r.school)}</td><td>${r.state}</td><td>${esc(r.quote)}</td><td>${esc(r.subject)}</td><td class="notecell">${esc(r.notes)}</td>`;
+    tr.onclick=()=>{document.getElementById('picker').value=idx;showPreview(idx);};
+    tb.appendChild(tr);
+  });
+}
+function renderPicker(){
+  const sel=document.getElementById('picker'); sel.innerHTML='';
+  RESULTS.forEach((r,idx)=>{const o=document.createElement('option');o.value=idx;o.textContent=`${r.serial}. ${r.first} — ${r.school} (${r.state}) [${r.status}]`;sel.appendChild(o);});
+  sel.onchange=()=>showPreview(+sel.value);
+  showPreview(0);
+}
+function showPreview(idx){
+  const r=RESULTS[idx]; if(!r)return;
+  document.querySelectorAll('#tbl tbody tr').forEach((tr,i)=>tr.classList.toggle('sel',i===idx));
+  document.getElementById('pSubj').innerHTML='<b>Subject:</b> '+esc(r.subject);
+  document.getElementById('pPre').textContent='Preheader: '+r.preheader;
+  document.getElementById('pNotes').textContent=r.notes?('Notes: '+r.notes):'';
+  document.getElementById('iframe').srcdoc='<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0">'+r.html+'</body></html>';
+}
+
+/* ---------------- CSV out ---------------- */
+let DOWNLOADS=undefined; // undefined=not tried, null=unavailable, obj=ready
+async function getDownloads(){
+  if(DOWNLOADS!==undefined) return DOWNLOADS;
+  DOWNLOADS=(window.claude&&claude.use)?(await claude.use('downloads')):null;
+  return DOWNLOADS;
+}
+function buildCSV(){
+  const head=['#','Status','Notes','FirstName','Landed School','District','Email','Product','Quote #','Subject','Preheader','Email HTML (paste into Brevo)','Email body (plain text)'];
+  const lines=[head.map(csvCell).join(',')];
+  RESULTS.forEach(r=>{
+    lines.push([r.serial,r.status,r.notes,r.first,r.school,r.district,r.email,r.product,r.quote,r.subject,r.preheader,r.html,r.text].map(csvCell).join(','));
+  });
+  return '﻿'+lines.join('\n');
+}
+async function downloadCSV(){
+  const stage=document.getElementById('stage').value;
+  const data=buildCSV(), filename=`Follow-up_${stage}_Emails_With_HTML.csv`;
+  const dl=await getDownloads();
+  if(dl){
+    try{ await dl.save({filename,data}); flash('dl','Saved ✓'); }
+    catch(e){ if(e&&e.code==='declined') return; flash('dl','Save failed'); }
+    return;
+  }
+  // fallback (outside the artifact viewer, e.g. local preview)
+  const blob=new Blob([data],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=filename;a.click();URL.revokeObjectURL(a.href);
+}
+
+/* ---------------- wiring ---------------- */
+document.getElementById('go').onclick=generate;
+document.getElementById('dl').onclick=downloadCSV;
+document.getElementById('pick').onclick=()=>document.getElementById('file').click();
+document.getElementById('file').onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  document.getElementById('fname').textContent=f.name;
+  const rd=new FileReader(); rd.onload=()=>{document.getElementById('csvin').value=rd.result;updateCount();}; rd.readAsText(f);
+};
+document.getElementById('csvin').addEventListener('input',updateCount);
+function updateCount(){
+  const t=document.getElementById('csvin').value.trim();
+  if(!t){document.getElementById('incount').textContent='';return;}
+  const rows=parseCSV(t); document.getElementById('incount').textContent=(rows.length-1)+' data rows detected';
+}
+document.getElementById('copyHtml').onclick=()=>{const i=+document.getElementById('picker').value;navigator.clipboard.writeText(RESULTS[i].html);flash('copyHtml','Copied ✓');};
+document.getElementById('copyText').onclick=()=>{const i=+document.getElementById('picker').value;navigator.clipboard.writeText(RESULTS[i].text);flash('copyText','Copied ✓');};
+function flash(id,msg){const b=document.getElementById(id);const o=b.textContent;b.textContent=msg;setTimeout(()=>b.textContent=o,1400);}
+
+/* signature picker + stage hint */
+const REPDATA={
+ amelia:{name:'Amelia Collins',email:'Amelia.Collins@lumoslearning.com',phone:'888-309-8227',calendly:'https://calendly.com/amelia-collins-lumoslearning/30min'},
+ kaitlyn:{name:'Kaitlyn Kristy',email:'kaitlyn.kristy@lumoslearning.com',phone:'888-309-8227',calendly:'https://calendly.com/kaitlyn-kristy-lumoslearning/30min'},
+ patricia:{name:'Patricia Williams',email:'patricia.williams@lumoslearning.com',phone:'888-309-8227',calendly:'https://calendly.com/patricia-williams-lumoslearning/30min'}
+};
+function applySig(){const r=REPDATA[document.getElementById('sigSel').value];if(!r)return;
+  document.getElementById('repName').value=r.name;document.getElementById('repEmail').value=r.email;
+  document.getElementById('repPhone').value=r.phone;document.getElementById('calendly').value=r.calendly;}
+document.getElementById('sigSel').onchange=applySig; applySig();
+function showStageHint(){const st=STAGES[document.getElementById('stage').value];document.getElementById('stageHint').textContent=st?st.label:'';}
+document.getElementById('stage').onchange=showStageHint; showStageHint();
+
+const SAMPLE=`First Name,Last Name,Company,School District ,Lead Type,Product,Quote #,Quote Value,State,Primary Email
+Brian,Luther,Hubbard Middle School,Hubbard Exempted Village School District,Teacher,tB |##| 360,AP101803,"$2,310.86",OH,lutherb@hubbard.k12.oh.us
+Carolyn,Jones,Greeneview Middle School,,Teacher,tB,"AP50595, AP102302","$2,040.27",OH,carolyn.jones@greeneview.org
+MARIA,Lopez,Austin STEM Academy,Austin ISD,Teacher,tB |##| 360,"AP200110, AP200455","$1,980.00",TX,mlopez@austinstem.org
+Jordan,Smith,Lincoln High School,Dallas ISD,School,tB |##| 360,AP200777,"$4,120.50",TX,jsmith@dallasisd.org
+Priya,Nair,Riverside Elementary,Indianapolis Public Schools,Teacher,tB |##| 360,AP300120,"$2,205.00",IN,pnair@ips.k12.in.us
+David,Chen,Oakwood Middle School,Fresno Unified,District,tB |##| 360,"AP400300, AP400355","$3,540.00",CA,dchen@fresnounified.org`;
+document.getElementById('loadSample').onclick=document.getElementById('sampleLink').onclick=()=>{document.getElementById('csvin').value=SAMPLE;updateCount();generate();};
+</script>
+</body>
+</html>
